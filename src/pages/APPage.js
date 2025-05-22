@@ -5,19 +5,16 @@ const aps = [
     name: 'AP1',
     mac: 'A8:A1:59:9E:A0:7B',
     ip: '192.168.0.1',
-    id: '01',
   },
   {
     name: 'AP2',
     mac: 'B2:C3:4D:5E:6F:70',
     ip: '192.168.0.2',
-    id: '02',
   },
   {
     name: 'AP3',
     mac: 'C1:D2:E3:F4:56:78',
     ip: '192.168.0.3',
-    id: '03',
   },
 ];
 
@@ -53,14 +50,12 @@ const APPage = () => {
                 <tr>
                   <th>MAC</th>
                   <th>IP</th>
-                  <th>ID</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>{aps[selected].mac}</td>
                   <td>{aps[selected].ip}</td>
-                  <td>{aps[selected].id}</td>
                 </tr>
               </tbody>
             </table>

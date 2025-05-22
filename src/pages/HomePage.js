@@ -9,21 +9,18 @@ const handhelds = [
     name: 'Handheld 1',
     timestamp: '2025-05-15 10:30:00',
     bateria: '85%',
-    ssid: 'MiWifi123',
     ip: '192.168.1.10',
   },
   {
     name: 'Handheld 2',
     timestamp: '2025-05-15 11:00:00',
     bateria: '70%',
-    ssid: 'EmpresaWifi',
     ip: '192.168.1.11',
   },
   {
     name: 'Handheld 3',
     timestamp: '2025-05-15 11:30:00',
     bateria: '92%',
-    ssid: 'AlmacenWifi',
     ip: '192.168.1.12',
   },
 ];
@@ -66,7 +63,6 @@ const HomePage = () => {
                 <tr>
                   <th>Timestamp</th>
                   <th>Batería</th>
-                  <th>SSID</th>
                   <th>Dirección IP</th>
                 </tr>
               </thead>
@@ -75,7 +71,6 @@ const HomePage = () => {
                   {/* Display details of the selected handheld */}
                   <td>{handhelds[selected].timestamp}</td>
                   <td>{handhelds[selected].bateria}</td>
-                  <td>{handhelds[selected].ssid}</td>
                   <td>{handhelds[selected].ip}</td>
                 </tr>
               </tbody>

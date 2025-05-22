@@ -1,0 +1,17 @@
+{
+  "files": {
+    "main.css": "/static/css/main.fdcced6e.css",
+    "main.js": "/static/js/main.ea6637d6.js",
+    "static/js/453.57b3709a.chunk.js": "/static/js/453.57b3709a.chunk.js",
+    "static/media/MapaEmpresa.jpg": "/static/media/MapaEmpresa.ab8ed1764f4fb8b3d9c6.jpg",
+    "static/media/farmared.png": "/static/media/farmared.2f3bdca4bbf9fcca7bdd.png",
+    "index.html": "/index.html",
+    "main.fdcced6e.css.map": "/static/css/main.fdcced6e.css.map",
+    "main.ea6637d6.js.map": "/static/js/main.ea6637d6.js.map",
+    "453.57b3709a.chunk.js.map": "/static/js/453.57b3709a.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.fdcced6e.css",
+    "static/js/main.ea6637d6.js"
+  ]
+}
