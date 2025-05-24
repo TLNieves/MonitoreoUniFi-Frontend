@@ -9,7 +9,7 @@ import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'r
 // Import page components
 import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
-import MapaEmpresa from './pages/MapaEmpresa';
+import MapaEmpresa from './pages/MapPage';
 import APPage from './pages/APPage';
 // Import navigation bar component
 import NavBar from './components/NavBar';
