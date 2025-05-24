@@ -1,37 +1,176 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Local2 from '../components/Local2';
+import simpleheat from 'simpleheat';
 
-// Ejemplo de coordenadas a mostrar
-const puntos = [
-  { x: 259, y: 705, r: 1, color: 'red' },
-  { x: 265, y: 701, r: 2, color: 'blue' },
+// Función para convertir metros a SVG
+function metrosToSvg({ mx, my }) {
+  const x0 = 259, y0 = 705;
+  const escalaX = 6.19;
+  const escalaY = -5.56;
+  return {
+    x: x0 + mx * escalaX,
+    y: y0 + my * escalaY,
+  };
+}
+
+const puntosIniciales = [
+  { mx: 0, my: 0, r: 3, color: 'red' },
+  { mx: 0.97, my: 0.72, r: 3, color: 'blue' },
 ];
 
-const MapaEmpresa = () => (
-  <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-    <h1>Mapa de la empresa</h1>
-    <div style={{ display: 'inline-block', position: 'relative' }}>
-      <svg
-        width="1122"
-        height="793"
-        viewBox="0 0 1122 793" 
-        style={{ display: 'block' }}
-      >
-        <Local2 />
-        {puntos.map((p, i) => (
-          <circle
-            key={i}
-            cx={p.x}
-            cy={p.y}
-            r={p.r}
-            fill={p.color}
-            stroke="white"
-            strokeWidth={1}
-          />
-        ))}
-      </svg>
+const MapaEmpresa = () => {
+  const [puntosEnMetros, setPuntosEnMetros] = useState(puntosIniciales);
+  const [historial1, setHistorial1] = useState([]);
+  const [historial2, setHistorial2] = useState([]);
+  const [showRed, setShowRed] = useState(true);
+  const [showBlue, setShowBlue] = useState(true);
+  const canvasRef1 = useRef(null);
+  const canvasRef2 = useRef(null);
+  const heatRef1 = useRef(null);
+  const heatRef2 = useRef(null);
+
+  // Simulación: cambiar coordenadas cada segundo y guardar historial por punto
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const nuevosPuntos = [
+        {
+          mx: Math.random() * 5,
+          my: Math.random() * 5,
+          r: 3,
+          color: 'red',
+        },
+        {
+          mx: Math.random() * 5,
+          my: Math.random() * 5,
+          r: 3,
+          color: 'blue',
+        },
+      ];
+      setPuntosEnMetros(nuevosPuntos);
+      setHistorial1(prev => [...prev, metrosToSvg(nuevosPuntos[0])]);
+      setHistorial2(prev => [...prev, metrosToSvg(nuevosPuntos[1])]);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Heatmap para el primer punto (rojo)
+  useEffect(() => {
+    if (!canvasRef1.current) return;
+    if (!heatRef1.current) {
+      heatRef1.current = simpleheat(canvasRef1.current);
+      heatRef1.current.radius(8, 3);
+    }
+    const heatData = historial1.map(p => [p.x, p.y, 1]);
+    heatRef1.current.data(heatData);
+    heatRef1.current.draw(0.2);
+    heatRef1.current.gradient({ 0.4: 'white', 0.65: 'pink', 1.0: 'red' });
+  }, [historial1]);
+
+  // Heatmap para el segundo punto (azul)
+  useEffect(() => {
+    if (!canvasRef2.current) return;
+    if (!heatRef2.current) {
+      heatRef2.current = simpleheat(canvasRef2.current);
+      heatRef2.current.radius(8, 3);
+    }
+    const heatData = historial2.map(p => [p.x, p.y, 1]);
+    heatRef2.current.data(heatData);
+    heatRef2.current.draw(0.2);
+    heatRef2.current.gradient({ 0.4: 'white', 0.65: 'lightblue', 1.0: 'blue' });
+  }, [historial2]);
+
+  const puntos = puntosEnMetros.map(p => ({
+    ...metrosToSvg(p),
+    r: p.r,
+    color: p.color,
+  }));
+
+  return (
+    <div style={{ display: 'flex', marginTop: '2rem' }}>
+      {/* Menú lateral */}
+      <div style={{
+        width: '180px',
+        background: '#f5f5f5',
+        padding: '1rem',
+        borderRadius: '8px',
+        marginRight: '2rem',
+        height: 'fit-content'
+      }}>
+        <h3>Mostrar mapas de calor</h3>
+        <div>
+          <label>
+            <input
+              type="checkbox"
+              checked={showRed}
+              onChange={() => setShowRed(v => !v)}
+            />
+            {' '}Mapa rojo
+          </label>
+        </div>
+        <div>
+          <label>
+            <input
+              type="checkbox"
+              checked={showBlue}
+              onChange={() => setShowBlue(v => !v)}
+            />
+            {' '}Mapa azul
+          </label>
+        </div>
+      </div>
+      {/* Mapa */}
+      <div style={{ display: 'inline-block', position: 'relative' }}>
+        {/* Canvas para el heatmap rojo */}
+        <canvas
+          ref={canvasRef1}
+          width={1122}
+          height={793}
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            zIndex: 3,
+            pointerEvents: 'none',
+            display: showRed ? 'block' : 'none'
+          }}
+        />
+        {/* Canvas para el heatmap azul */}
+        <canvas
+          ref={canvasRef2}
+          width={1122}
+          height={793}
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            zIndex: 2,
+            pointerEvents: 'none',
+            display: showBlue ? 'block' : 'none'
+          }}
+        />
+        {/* SVG del plano y puntos */}
+        <svg
+          width="1122"
+          height="793"
+          viewBox="0 0 1122 793"
+          style={{ display: 'block', position: 'relative', zIndex: 1 }}
+        >
+          <Local2 />
+          {puntos.map((p, i) => (
+            <circle
+              key={i}
+              cx={p.x}
+              cy={p.y}
+              r={p.r}
+              fill={p.color}
+              stroke="white"
+              strokeWidth={1}
+            />
+          ))}
+        </svg>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default MapaEmpresa;
