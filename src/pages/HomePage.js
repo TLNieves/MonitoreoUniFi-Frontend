@@ -1,34 +1,39 @@
 // src/pages/HomePage.js
 
 // Importing necessary modules from React
-import React, { useState } from 'react';
-
-// Static array of handheld device data
-const handhelds = [
-  {
-    name: 'Handheld 1',
-    timestamp: '2025-05-15 10:30:00',
-    bateria: '85%',
-    ip: '192.168.1.10',
-  },
-  {
-    name: 'Handheld 2',
-    timestamp: '2025-05-15 11:00:00',
-    bateria: '70%',
-    ip: '192.168.1.11',
-  },
-  {
-    name: 'Handheld 3',
-    timestamp: '2025-05-15 11:30:00',
-    bateria: '92%',
-    ip: '192.168.1.12',
-  },
-];
-
+import React, { useState, useEffect } from 'react';
+import API_CONFIG from '../config/api';
 // Main component for the Home Page
 const HomePage = () => {
-  // State to keep track of the selected handheld index
+  // State to keep track of the selected handheld index and devices data
   const [selected, setSelected] = useState(0);
+  const [devices, setDevices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Fetch devices data when component mounts
+  useEffect(() => {
+    const fetchDevices = async () => {
+      try {
+        const response = await fetch(`${API_CONFIG.baseUrl}/device/latest`);
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        const data = await response.json();
+        setDevices(data);
+        setLoading(false);
+      } catch (err) {
+        setError(err.message);
+        setLoading(false);
+      }
+    };
+
+    fetchDevices();
+  }, []);
+
+  if (loading) return <div className="container py-5">Loading...</div>;
+  if (error) return <div className="container py-5">Error: {error}</div>;
+  if (devices.length === 0) return <div className="container py-5">No devices found</div>;
 
   return (
     // Main container with padding
@@ -40,18 +45,18 @@ const HomePage = () => {
           {/* Sidebar: List of handhelds */}
           <div className="col-md-4">
             <ul className="list-group">
-              {handhelds.map((hh, idx) => (
+              {devices.map((device, idx) => (
                 <li
-                  key={hh.name} // Unique key for each list item
-                  className={`list-group-item ${selected === idx ? 'active' : ''}`} // Highlight if selected
+                  key={device.id}
+                  className={`list-group-item ${selected === idx ? 'active' : ''}`}
                   style={{
                     cursor: 'pointer',
                     backgroundColor: selected === idx ? '#ff000f' : '#fff',
                     border: `1px solid #ff000f`,
-                  }} // Custom styles for selected and unselected items
-                  onClick={() => setSelected(idx)} // Set selected handheld on click
+                  }}
+                  onClick={() => setSelected(idx)}
                 >
-                  {hh.name}
+                  Handheld {device.id}
                 </li>
               ))}
             </ul>
@@ -68,10 +73,9 @@ const HomePage = () => {
               </thead>
               <tbody>
                 <tr>
-                  {/* Display details of the selected handheld */}
-                  <td>{handhelds[selected].timestamp}</td>
-                  <td>{handhelds[selected].bateria}</td>
-                  <td>{handhelds[selected].ip}</td>
+                  <td>{devices[selected].timestamp}</td>
+                  <td>{devices[selected].battery}%</td>
+                  <td>{devices[selected].ip_address}</td>
                 </tr>
               </tbody>
             </table>

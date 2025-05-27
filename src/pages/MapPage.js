@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Local2 from '../components/Local2';
 import simpleheat from 'simpleheat';
+// import API_CONFIG from '../config/api';  // Para uso futuro con API real
 
 // Función para convertir metros a SVG
 function metrosToSvg({ mx, my }) {
@@ -12,6 +13,19 @@ function metrosToSvg({ mx, my }) {
     y: y0 + my * escalaY,
   };
 }
+
+/*
+// Ejemplo de cómo sería la llamada a la API:
+fetch('http://localhost:5000/api/ap/values')
+  .then(response => response.json())
+  .then(data => {
+    // data tendría el formato:
+    // [
+    //   { id: 1, x: valor_x, y: valor_y },
+    //   { id: 2, x: valor_x, y: valor_y }
+    // ]
+  });
+*/
 
 const puntosIniciales = [
   { mx: 0, my: 0, r: 3, color: 'red' },
