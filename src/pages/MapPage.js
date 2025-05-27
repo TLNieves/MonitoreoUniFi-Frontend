@@ -89,32 +89,35 @@ const MapaEmpresa = () => {
     <div style={{ display: 'flex', marginTop: '2rem' }}>
       {/* Menú lateral */}
       <div style={{
-        width: '180px',
+        width: '220px',
         background: '#f5f5f5',
-        padding: '1rem',
-        borderRadius: '8px',
-        marginRight: '2rem',
-        height: 'fit-content'
+        padding: '2rem',
+        borderRadius: '12px',
+        marginRight: '2.5rem',
+        height: 'fit-content',
+        fontSize: '1.3rem' // Aumenta el tamaño del texto
       }}>
-        <h3>Mostrar mapas de calor</h3>
-        <div>
-          <label>
+        <h3 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>Mapas de calor</h3>
+        <div style={{ marginBottom: '1.2rem' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', fontSize: '1.2rem' }}>
             <input
               type="checkbox"
               checked={showRed}
               onChange={() => setShowRed(v => !v)}
+              style={{ width: '1.5rem', height: '1.5rem' }} // Aumenta el tamaño del checkbox
             />
-            {' '}Mapa rojo
+            Mapa rojo
           </label>
         </div>
         <div>
-          <label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', fontSize: '1.2rem' }}>
             <input
               type="checkbox"
               checked={showBlue}
               onChange={() => setShowBlue(v => !v)}
+              style={{ width: '1.5rem', height: '1.5rem' }} // Aumenta el tamaño del checkbox
             />
-            {' '}Mapa azul
+            Mapa azul
           </label>
         </div>
       </div>
