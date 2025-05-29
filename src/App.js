@@ -11,6 +11,7 @@ import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
 import MapaEmpresa from './pages/MapPage';
 import APPage from './pages/APPage';
+import PedidosListaPage from './pages/PedidosListaPage';
 // Import navigation bar component
 import NavBar from './components/NavBar';
 
@@ -47,6 +48,11 @@ function AppContent() {
           <Route
             path="/aps"
             element={isAuthenticated ? <APPage /> : <Navigate to="/login" />}
+          />
+          {/* Protected route: PedidosListaPage, redirect to login if not authenticated */}
+          <Route
+            path="/pedidos"
+            element={isAuthenticated ? <PedidosListaPage /> : <Navigate to="/login" />}
           />
           {/* Redirect any unknown route to login */}
           <Route path="*" element={<Navigate to="/login" />} />

@@ -26,6 +26,7 @@ const NavBar = () => {
       <Link to="/home" style={{ color: '#fff', textDecoration: 'none', fontWeight: 'bold' }}>Home</Link>
       <Link to="/mapa-empresa" style={{ color: '#fff', textDecoration: 'none', fontWeight: 'bold' }}>Mapa de la empresa</Link>
       <Link to="/aps" style={{ color: '#fff', textDecoration: 'none', fontWeight: 'bold' }}>Access Points</Link>
+      <Link to="/pedidos" style={{ color: '#fff', textDecoration: 'none', fontWeight: 'bold' }}>Pedidos</Link>
       <button onClick={handleLogout} style={{ marginLeft: 'auto', background: '#fff', color: '#212529', border: 'none', borderRadius: '4px', padding: '0.5rem 1rem', cursor: 'pointer' }}>
         Cerrar sesión
       </button>
