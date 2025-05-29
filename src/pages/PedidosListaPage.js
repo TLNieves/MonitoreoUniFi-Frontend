@@ -1,39 +1,56 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-
-const pedidos = [
-  {
-    id: 1,
-    dispositivo: { name: 'Handheld 1', id: 'handheld1' },
-    comienzo: '2025-05-27 10:00',
-    fin: '2025-05-27 12:00',
-    articulos: [
-      { nombre: 'Artículo 1', ubicacion: '10.20' },
-      { nombre: 'Artículo 2', ubicacion: '15.30' },
-    ],
-  },
-  {
-    id: 2,
-    dispositivo: { name: 'Handheld 2', id: 'handheld2' },
-    comienzo: '2025-05-27 13:00',
-    fin: '2025-05-27 15:00',
-    articulos: [
-      { nombre: 'Artículo 3', ubicacion: '22.11' },
-      { nombre: 'Artículo 4', ubicacion: '18.05' },
-    ],
-  },
-];
+import API_CONFIG from '../config/api'; // Importa la URL base desde el archivo de configuración
 
 const PedidosListaPage = () => {
+  // Estado para almacenar la lista de pedidos
+  const [pedidos, setPedidos] = useState([]);
+  // Estado para controlar qué filas están expandidas
   const [openRows, setOpenRows] = useState([]);
+  // Estado para almacenar los artículos de cada pedido (por id)
+  const [articulosPorPedido, setArticulosPorPedido] = useState({});
 
+  // Al montar el componente, obtiene la lista de pedidos desde la API
+  useEffect(() => {
+    const fetchPedidos = async () => {
+      try {
+        const res = await fetch(`${API_CONFIG.baseUrl}/order/`);
+        const data = await res.json();
+        console.log('Respuesta de la API /order/:', data);
+        setPedidos(data);
+      } catch (err) {
+        console.error('Error al obtener pedidos:', err);
+      }
+    };
+    fetchPedidos();
+  }, []);
+
+  // Función para expandir/colapsar una fila y cargar artículos si es necesario
   const toggleRow = (id) => {
     setOpenRows((prev) =>
       prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]
     );
+      if (!articulosPorPedido[id]) {
+      const fetchArticulos = async () => {
+        try {
+          const res = await fetch(`${API_CONFIG.baseUrl}/orders/${id}/items`);
+          const data = await res.json();
+          setArticulosPorPedido(prev => ({
+            ...prev,
+            [id]: data
+          }));
+        } catch (err) {
+          setArticulosPorPedido(prev => ({
+            ...prev,
+            [id]: []
+          }));
+        }
+      };
+      fetchArticulos();
+    }
   };
 
-  return (
+  return (  
     <div className="container py-5">
       <div className="card shadow p-4">
         <h1 className="mb-4 text-center">Pedidos</h1>
@@ -48,21 +65,25 @@ const PedidosListaPage = () => {
             </tr>
           </thead>
           <tbody>
-            {pedidos.map((pedido, idx) => (
+            {/* Recorre la lista de pedidos y renderiza cada uno */}
+            {pedidos.map((pedido) => (
               <React.Fragment key={pedido.id}>
                 <tr>
                   <td>Pedido {pedido.id}</td>
                   <td>
+                    {/* Enlace al dispositivo asociado */}
                     <Link
-                      to={`/home?handheld=${pedido.dispositivo.id}`}
+                      to={`/home?handheld=${pedido.device_id}`}
                       style={{ color: '#ff000f', textDecoration: 'underline', cursor: 'pointer' }}
                     >
-                      {pedido.dispositivo.name}
+                      {pedido.device_id}
                     </Link>
                   </td>
-                  <td>{pedido.comienzo}</td>
-                  <td>{pedido.fin}</td>
+                  {/* Muestra los timestamps de comienzo y fin */}
+                  <td>{pedido.order_start}</td>
+                  <td>{pedido.order_end}</td>
                   <td>
+                    {/* Botón para expandir/colapsar la fila de artículos */}
                     <button
                       className="btn btn-link"
                       onClick={() => toggleRow(pedido.id)}
@@ -71,6 +92,7 @@ const PedidosListaPage = () => {
                     </button>
                   </td>
                 </tr>
+                {/* Si la fila está expandida, muestra la tabla de artículos */}
                 {openRows.includes(pedido.id) && (
                   <tr>
                     <td colSpan={5}>
@@ -82,10 +104,11 @@ const PedidosListaPage = () => {
                           </tr>
                         </thead>
                         <tbody>
-                          {pedido.articulos.map((art, i) => (
+                          {/* Lista los artículos del pedido */}
+                          {(articulosPorPedido[pedido.id] || []).map((art, i) => (
                             <tr key={i}>
-                              <td>{art.nombre}</td>
-                              <td>{art.ubicacion}</td>
+                              <td>{art.item_name}</td>
+                              <td>{art.item_position_x}.{art.item_position_y}</td>
                             </tr>
                           ))}
                         </tbody>
