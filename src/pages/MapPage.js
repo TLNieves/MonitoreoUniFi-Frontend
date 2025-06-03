@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useItems } from '../context/ItemsContext'; // Importa el hook
 import Local2 from '../components/Local2';
 import simpleheat from 'simpleheat';
 // import API_CONFIG from '../config/api';  // Para uso futuro con API real
@@ -38,6 +39,7 @@ const MapaEmpresa = () => {
   const [historial2, setHistorial2] = useState([]);
   const [showRed, setShowRed] = useState(true);
   const [showBlue, setShowBlue] = useState(true);
+  const { items } = useItems(); // Obtén los items del contexto
   const canvasRef1 = useRef(null);
   const canvasRef2 = useRef(null);
   const heatRef1 = useRef(null);
@@ -181,6 +183,22 @@ const MapaEmpresa = () => {
               strokeWidth={1}
             />
           ))}
+          {items.map((item) => {
+            const { x, y } = metrosToSvg({ mx: item.item_position_x, my: item.item_position_y });
+            return (
+              <circle
+                key={item.id}
+                cx={x}
+                cy={y}
+                r={4}
+                fill="orange"
+                stroke="black"
+                strokeWidth={2}
+              >
+                <title>{item.item_name}</title>
+              </circle>
+            );
+          })}
         </svg>
       </div>
     </div>

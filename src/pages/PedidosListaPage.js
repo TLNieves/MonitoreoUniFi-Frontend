@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import API_CONFIG from '../config/api'; // Importa la URL base desde el archivo de configuración
+import API_CONFIG from '../config/api';
+import { useItems } from '../context/ItemsContext'; // Importa el hook
 
 const PedidosListaPage = () => {
   // Estado para almacenar la lista de pedidos
@@ -9,6 +10,7 @@ const PedidosListaPage = () => {
   const [openRows, setOpenRows] = useState([]);
   // Estado para almacenar los artículos de cada pedido (por id)
   const [articulosPorPedido, setArticulosPorPedido] = useState({});
+  const { setItems } = useItems(); // Usa el setter del contexto
 
   // Al montar el componente, obtiene la lista de pedidos desde la API
   useEffect(() => {
@@ -30,23 +32,27 @@ const PedidosListaPage = () => {
     setOpenRows((prev) =>
       prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]
     );
-      if (!articulosPorPedido[id]) {
+    if (!articulosPorPedido[id]) {
       const fetchArticulos = async () => {
         try {
-          const res = await fetch(`${API_CONFIG.baseUrl}/orders/${id}/items`);
+          const res = await fetch(`${API_CONFIG.baseUrl}/order/${id}/items`);
           const data = await res.json();
           setArticulosPorPedido(prev => ({
             ...prev,
             [id]: data
           }));
+          setItems(data); // Actualiza el contexto con los items de este pedido
         } catch (err) {
           setArticulosPorPedido(prev => ({
             ...prev,
             [id]: []
           }));
+          setItems([]); // Limpia el contexto si hay error
         }
       };
       fetchArticulos();
+    } else {
+      setItems(articulosPorPedido[id]); // Usa los items ya cargados
     }
   };
 
