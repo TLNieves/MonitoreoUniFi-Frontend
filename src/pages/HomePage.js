@@ -3,9 +3,8 @@
 // Importing necessary modules from React
 import React, { useState, useEffect } from 'react';
 import API_CONFIG from '../config/api';
-// Main component for the Home Page
+
 const HomePage = () => {
-  // State to keep track of the selected handheld index and devices data
   const [selected, setSelected] = useState(0);
   const [devices, setDevices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -34,6 +33,14 @@ const HomePage = () => {
   if (loading) return <div className="container py-5">Loading...</div>;
   if (error) return <div className="container py-5">Error: {error}</div>;
   if (devices.length === 0) return <div className="container py-5">No devices found</div>;
+
+  // Sincroniza el handheld seleccionado con el parámetro de la URL
+  useEffect(() => {
+    if (handheldId) {
+      const idx = handhelds.findIndex((h) => h.id === handheldId);
+      if (idx !== -1) setSelected(idx);
+    }
+  }, [handheldId]);
 
   return (
     // Main container with padding
@@ -81,6 +88,7 @@ const HomePage = () => {
             </table>
           </div>
         </div>
+        {/* Elimina el cuadro grande de información extra */}
       </div>
     </div>
   );
