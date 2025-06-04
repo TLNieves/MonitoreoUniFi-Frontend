@@ -1,25 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import API_CONFIG from '../config/api';
 
-
-const aps = [
-  {
-    name: 'AP1',
-    mac: 'A8:A1:59:9E:A0:7B',
-    ip: '192.168.0.1',
-  },
-  {
-    name: 'AP2',
-    mac: 'B2:C3:4D:5E:6F:70',
-    ip: '192.168.0.2',
-  },
-  {
-    name: 'AP3',
-    mac: 'C1:D2:E3:F4:56:78',
-    ip: '192.168.0.3',
-  },
-];
-
 const APPage = () => {
   const [apData, setApData] = useState([]);
   const [error, setError] = useState(null);
@@ -28,7 +9,7 @@ const APPage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch(`${API_CONFIG.baseUrl}/ap`);
+        const response = await fetch(`${API_CONFIG.baseUrl}/ap/access_points`);
         if (!response.ok) {
           throw new Error('Error al obtener datos');
         }
