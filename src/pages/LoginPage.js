@@ -57,7 +57,7 @@ const LoginPage = () => {
       });
 
       // Guardar el token JWT
-      localStorage.setItem('jwtToken', result.getIdToken().getJwtToken());
+      localStorage.setItem('jwtToken', result.getAccessToken().getJwtToken());
       localStorage.setItem('isAuthenticated', 'true');
       navigate('/home'); // Redirect to home page
     } catch (err) {

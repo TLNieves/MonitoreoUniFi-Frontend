@@ -9,7 +9,17 @@ const APPage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch(`${API_CONFIG.baseUrl}/ap/access_points`);
+        const token = localStorage.getItem('jwtToken');
+        
+        if (!token) {
+          throw new Error('No hay token de autenticación');
+        }
+
+        const response = await fetch(`${API_CONFIG.baseUrl}/ap/access_points`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
         if (!response.ok) {
           throw new Error('Error al obtener datos');
         }

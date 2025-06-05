@@ -15,7 +15,17 @@ const HomePage = () => {
   useEffect(() => {
     const fetchDevices = async () => {
       try {
-        const response = await fetch(`${API_CONFIG.baseUrl}/device/latest`);
+        const token = localStorage.getItem('jwtToken');
+        
+        if (!token) {
+          throw new Error('No hay token de autenticación');
+        }
+
+        const response = await fetch(`${API_CONFIG.baseUrl}/device/latest`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
         if (!response.ok) {
           throw new Error('Network response was not ok');
         }

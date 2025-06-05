@@ -16,7 +16,17 @@ const PedidosListaPage = () => {
   useEffect(() => {
     const fetchPedidos = async () => {
       try {
-        const res = await fetch(`${API_CONFIG.baseUrl}/order/`);
+        const token = localStorage.getItem('jwtToken');
+        
+        if (!token) {
+          throw new Error('No hay token de autenticación');
+        }
+
+        const res = await fetch(`${API_CONFIG.baseUrl}/order/`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
         const data = await res.json();
         console.log('Respuesta de la API /order/:', data);
         setPedidos(data);
@@ -35,7 +45,17 @@ const PedidosListaPage = () => {
     if (!articulosPorPedido[id]) {
       const fetchArticulos = async () => {
         try {
-          const res = await fetch(`${API_CONFIG.baseUrl}/order/${id}/items`);
+          const token = localStorage.getItem('jwtToken');
+          
+          if (!token) {
+            throw new Error('No hay token de autenticación');
+          }
+
+          const res = await fetch(`${API_CONFIG.baseUrl}/order/${id}/items`, {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
           const data = await res.json();
           setArticulosPorPedido(prev => ({
             ...prev,
