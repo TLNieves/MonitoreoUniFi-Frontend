@@ -44,14 +44,6 @@ const HomePage = () => {
   if (error) return <div className="container py-5">Error: {error}</div>;
   if (devices.length === 0) return <div className="container py-5">No devices found</div>;
 
-  // Sincroniza el handheld seleccionado con el parámetro de la URL
-  useEffect(() => {
-    if (handheldId) {
-      const idx = handhelds.findIndex((h) => h.id === handheldId);
-      if (idx !== -1) setSelected(idx);
-    }
-  }, [handheldId]);
-
   return (
     // Main container with padding
     <div className="container py-5">
@@ -98,7 +90,6 @@ const HomePage = () => {
             </table>
           </div>
         </div>
-        {/* Elimina el cuadro grande de información extra */}
       </div>
     </div>
   );

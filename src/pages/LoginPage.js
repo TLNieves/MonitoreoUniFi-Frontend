@@ -38,7 +38,7 @@ const LoginPage = () => {
       const result = await new Promise((resolve, reject) => {
         user.authenticateUser(authDetails, {
           onSuccess: (result) => {
-            console.log('Login exitoso, token:', result.getIdToken().getJwtToken());
+            console.log('Login exitoso, token:', result.getAccessToken().getJwtToken());
             resolve(result);
           },
           onFailure: (err) => {
