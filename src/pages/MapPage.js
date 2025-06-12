@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useItems } from '../context/ItemsContext'; // Importa el hook
+import { useAPs } from '../context/APContext';
 import Local2 from '../components/Local2';
 import simpleheat from 'simpleheat';
 // import API_CONFIG from '../config/api';  // Para uso futuro con API real
@@ -39,7 +40,9 @@ const MapaEmpresa = () => {
   const [historial2, setHistorial2] = useState([]);
   const [showRed, setShowRed] = useState(true);
   const [showBlue, setShowBlue] = useState(true);
+  const [showAPs, setShowAPs] = useState(true);
   const { items } = useItems(); // Obtén los items del contexto
+  const { apData, loading: apLoading, error: apError } = useAPs();
   const canvasRef1 = useRef(null);
   const canvasRef2 = useRef(null);
   const heatRef1 = useRef(null);
@@ -101,6 +104,8 @@ const MapaEmpresa = () => {
     color: p.color,
   }));
 
+  console.log('APs en el mapa:', apData);
+
   return (
     <div style={{ display: 'flex', marginTop: '2rem' }}>
       {/* Menú lateral */}
@@ -111,7 +116,7 @@ const MapaEmpresa = () => {
         borderRadius: '12px',
         marginRight: '2.5rem',
         height: 'fit-content',
-        fontSize: '1.3rem' // Aumenta el tamaño del texto
+        fontSize: '1.3rem'
       }}>
         <h3 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>Mapas de calor</h3>
         <div style={{ marginBottom: '1.2rem' }}>
@@ -120,89 +125,126 @@ const MapaEmpresa = () => {
               type="checkbox"
               checked={showRed}
               onChange={() => setShowRed(v => !v)}
-              style={{ width: '1.5rem', height: '1.5rem' }} // Aumenta el tamaño del checkbox
+              style={{ width: '1.5rem', height: '1.5rem' }}
             />
             Mapa rojo
           </label>
         </div>
-        <div>
+        <div style={{ marginBottom: '1.2rem' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', fontSize: '1.2rem' }}>
             <input
               type="checkbox"
               checked={showBlue}
               onChange={() => setShowBlue(v => !v)}
-              style={{ width: '1.5rem', height: '1.5rem' }} // Aumenta el tamaño del checkbox
+              style={{ width: '1.5rem', height: '1.5rem' }}
             />
             Mapa azul
           </label>
         </div>
       </div>
-      {/* Mapa */}
-      <div style={{ display: 'inline-block', position: 'relative' }}>
-        {/* Canvas para el heatmap rojo */}
-        <canvas
-          ref={canvasRef1}
-          width={1122}
-          height={793}
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            zIndex: 3,
-            pointerEvents: 'none',
-            display: showRed ? 'block' : 'none'
-          }}
-        />
-        {/* Canvas para el heatmap azul */}
-        <canvas
-          ref={canvasRef2}
-          width={1122}
-          height={793}
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            zIndex: 2,
-            pointerEvents: 'none',
-            display: showBlue ? 'block' : 'none'
-          }}
-        />
-        {/* SVG del plano y puntos */}
-        <svg
-          width="1122"
-          height="793"
-          viewBox="0 0 1122 793"
-          style={{ display: 'block', position: 'relative', zIndex: 1 }}
-        >
-          <Local2 />
-          {puntos.map((p, i) => (
-            <circle
-              key={i}
-              cx={p.x}
-              cy={p.y}
-              r={p.r}
-              fill={p.color}
-              stroke="white"
-              strokeWidth={1}
+      {/* Toggle Mostrar AP fuera del recuadro */}
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', marginRight: '2.5rem' }}>
+        <div style={{
+          background: '#e0ffe0',
+          padding: '1rem 1.5rem',
+          borderRadius: '12px',
+          marginBottom: '1.5rem',
+          fontSize: '1.2rem',
+          boxShadow: '0 2px 8px #0001'
+        }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+            <input
+              type="checkbox"
+              checked={showAPs}
+              onChange={() => setShowAPs(v => !v)}
+              style={{ width: '1.5rem', height: '1.5rem' }}
             />
-          ))}
-          {items.map((item) => {
-            const { x, y } = metrosToSvg({ mx: item.item_position_x, my: item.item_position_y });
-            return (
+            Mostrar AP
+          </label>
+        </div>
+        {/* Mapa */}
+        <div style={{ display: 'inline-block', position: 'relative' }}>
+          {/* Canvas para el heatmap rojo */}
+          <canvas
+            ref={canvasRef1}
+            width={1122}
+            height={793}
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              zIndex: 3,
+              pointerEvents: 'none',
+              display: showRed ? 'block' : 'none'
+            }}
+          />
+          {/* Canvas para el heatmap azul */}
+          <canvas
+            ref={canvasRef2}
+            width={1122}
+            height={793}
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              zIndex: 2,
+              pointerEvents: 'none',
+              display: showBlue ? 'block' : 'none'
+            }}
+          />
+          {/* SVG del plano y puntos */}
+          <svg
+            width="1122"
+            height="793"
+            viewBox="0 0 1122 793"
+            style={{ display: 'block', position: 'relative', zIndex: 1 }}
+          >
+            <Local2 />
+            {puntos.map((p, i) => (
               <circle
-                key={item.id}
-                cx={x}
-                cy={y}
-                r={4}
-                fill="orange"
-                stroke="black"
-                strokeWidth={2}
-              >
-                <title>{item.item_name}</title>
-              </circle>
-            );
-          })}
-        </svg>
+                key={i}
+                cx={p.x}
+                cy={p.y}
+                r={p.r}
+                fill={p.color}
+                stroke="white"
+                strokeWidth={1}
+              />
+            ))}
+            {items.map((item) => {
+              const { x, y } = metrosToSvg({ mx: item.item_position_x, my: item.item_position_y });
+              return (
+                <circle
+                  key={item.id}
+                  cx={x}
+                  cy={y}
+                  r={4}
+                  fill="orange"
+                  stroke="black"
+                  strokeWidth={2}
+                >
+                  <title>{item.item_name}</title>
+                </circle>
+              );
+            })}
+            {showAPs && apData.map((ap, i) => {
+              const { x, y } = metrosToSvg({ mx: ap.ap_position_x, my: ap.ap_position_y });
+              return (
+                <circle
+                  key={ap.mac_address || i}
+                  cx={x}
+                  cy={y}
+                  r={5}
+                  fill="green"
+                  stroke="black"
+                  strokeWidth={1}
+                >
+                  <title>{ap.mac_address}</title>
+                </circle>
+              );
+            })}
+          </svg>
+        </div>
       </div>
     </div>
   );

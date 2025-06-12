@@ -16,6 +16,8 @@ import PedidosListaPage from './pages/PedidosListaPage';
 import NavBar from './components/NavBar';
 // Import ItemsProvider context
 import { ItemsProvider } from './context/ItemsContext';
+// Import APProvider context
+import { APProvider } from './context/APContext';
 
 // Main content component that handles routing and layout
 function AppContent() {
@@ -67,11 +69,13 @@ function AppContent() {
 // Main App component that wraps AppContent with Router
 function App() {
   return (
-    <ItemsProvider>
-      <Router>
-        <AppContent />
-      </Router>
-    </ItemsProvider>
+    <APProvider>
+      <ItemsProvider>
+        <Router>
+          <AppContent />
+        </Router>
+      </ItemsProvider>
+    </APProvider>
   );
 }
 
