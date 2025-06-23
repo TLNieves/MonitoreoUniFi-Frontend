@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import API_CONFIG from '../config/api';
 import { useItems } from '../context/ItemsContext'; // Importa el hook
+import { usePedido } from '../context/PedidoContext';
 
 const PedidosListaPage = () => {
   // Estado para almacenar la lista de pedidos
@@ -11,6 +12,7 @@ const PedidosListaPage = () => {
   // Estado para almacenar los artículos de cada pedido (por id)
   const [articulosPorPedido, setArticulosPorPedido] = useState({});
   const { setItems } = useItems(); // Usa el setter del contexto
+  const { setPedidoId } = usePedido();
 
   // Al montar el componente, obtiene la lista de pedidos desde la API
   useEffect(() => {
@@ -42,6 +44,7 @@ const PedidosListaPage = () => {
     setOpenRows((prev) =>
       prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]
     );
+    setPedidoId(id); // Guarda el pedido seleccionado
     if (!articulosPorPedido[id]) {
       const fetchArticulos = async () => {
         try {

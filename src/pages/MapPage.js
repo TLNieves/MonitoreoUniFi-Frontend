@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useItems } from '../context/ItemsContext'; // Importa el hook
+import { useItems } from '../context/ItemsContext';
 import { useAPs } from '../context/APContext';
+import { usePedido } from '../context/PedidoContext';
 import Local2 from '../components/Local2';
 import simpleheat from 'simpleheat';
-// import API_CONFIG from '../config/api';  // Para uso futuro con API real
+import API_CONFIG from '../config/api';
 
 // Función para convertir metros a SVG
 function metrosToSvg({ mx, my }) {
@@ -16,95 +17,44 @@ function metrosToSvg({ mx, my }) {
   };
 }
 
-/*
-// Ejemplo de cómo sería la llamada a la API:
-fetch('http://localhost:5000/api/ap/values')
-  .then(response => response.json())
-  .then(data => {
-    // data tendría el formato:
-    // [
-    //   { id: 1, x: valor_x, y: valor_y },
-    //   { id: 2, x: valor_x, y: valor_y }
-    // ]
-  });
-*/
-
-const puntosIniciales = [
-  { mx: 0, my: 0, r: 3, color: 'red' },
-  { mx: 0.97, my: 0.72, r: 3, color: 'blue' },
-];
-
 const MapaEmpresa = () => {
-  const [puntosEnMetros, setPuntosEnMetros] = useState(puntosIniciales);
-  const [historial1, setHistorial1] = useState([]);
-  const [historial2, setHistorial2] = useState([]);
-  const [showRed, setShowRed] = useState(true);
-  const [showBlue, setShowBlue] = useState(true);
-  const [showAPs, setShowAPs] = useState(true);
-  const { items } = useItems(); // Obtén los items del contexto
+  const { items } = useItems();
   const { apData, loading: apLoading, error: apError } = useAPs();
+  const { pedidoId } = usePedido();
   const canvasRef1 = useRef(null);
-  const canvasRef2 = useRef(null);
   const heatRef1 = useRef(null);
-  const heatRef2 = useRef(null);
+  const [heatmapData, setHeatmapData] = useState([]);
 
-  // Simulación: cambiar coordenadas cada segundo y guardar historial por punto
+  // Fetch heatmap data real del pedido seleccionado
   useEffect(() => {
-    const interval = setInterval(() => {
-      const nuevosPuntos = [
-        {
-          mx: Math.random() * 5,
-          my: Math.random() * 5,
-          r: 3,
-          color: 'red',
-        },
-        {
-          mx: Math.random() * 5,
-          my: Math.random() * 5,
-          r: 3,
-          color: 'blue',
-        },
-      ];
-      setPuntosEnMetros(nuevosPuntos);
-      setHistorial1(prev => [...prev, metrosToSvg(nuevosPuntos[0])]);
-      setHistorial2(prev => [...prev, metrosToSvg(nuevosPuntos[1])]);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
+    if (!pedidoId) return;
+    const fetchHeatmapData = async () => {
+      try {
+        const res = await fetch(`${API_CONFIG.baseUrl}/order/${pedidoId}/positions`);
+        const data = await res.json();
+        setHeatmapData(data);
+      } catch (err) {
+        setHeatmapData([]);
+      }
+    };
+    fetchHeatmapData();
+  }, [pedidoId]);
 
-  // Heatmap para el primer punto (rojo)
+  // Dibuja el heatmap real
   useEffect(() => {
     if (!canvasRef1.current) return;
     if (!heatRef1.current) {
       heatRef1.current = simpleheat(canvasRef1.current);
       heatRef1.current.radius(8, 3);
     }
-    const heatData = historial1.map(p => [p.x, p.y, 1]);
-    heatRef1.current.data(heatData);
+    const heatPoints = heatmapData.map(p => {
+      const { x, y } = metrosToSvg({ mx: p.x, my: p.y });
+      return [x, y, 1];
+    });
+    heatRef1.current.data(heatPoints);
     heatRef1.current.draw(0.2);
     heatRef1.current.gradient({ 0.4: 'white', 0.65: 'pink', 1.0: 'red' });
-  }, [historial1]);
-
-  // Heatmap para el segundo punto (azul)
-  useEffect(() => {
-    if (!canvasRef2.current) return;
-    if (!heatRef2.current) {
-      heatRef2.current = simpleheat(canvasRef2.current);
-      heatRef2.current.radius(8, 3);
-    }
-    const heatData = historial2.map(p => [p.x, p.y, 1]);
-    heatRef2.current.data(heatData);
-    heatRef2.current.draw(0.2);
-    heatRef2.current.gradient({ 0.4: 'white', 0.65: 'lightblue', 1.0: 'blue' });
-  }, [historial2]);
-
-  const puntos = puntosEnMetros.map(p => ({
-    ...metrosToSvg(p),
-    r: p.r,
-    color: p.color,
-  }));
-
-  console.log('APs en el mapa:', apData);
+  }, [heatmapData]);
 
   return (
     <div style={{ display: 'flex', marginTop: '2rem' }}>
@@ -118,27 +68,16 @@ const MapaEmpresa = () => {
         height: 'fit-content',
         fontSize: '1.3rem'
       }}>
-        <h3 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>Mapas de calor</h3>
+        <h3 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>Mapa de calor</h3>
         <div style={{ marginBottom: '1.2rem' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', fontSize: '1.2rem' }}>
             <input
               type="checkbox"
-              checked={showRed}
-              onChange={() => setShowRed(v => !v)}
+              checked={true}
+              readOnly
               style={{ width: '1.5rem', height: '1.5rem' }}
             />
-            Mapa rojo
-          </label>
-        </div>
-        <div style={{ marginBottom: '1.2rem' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', fontSize: '1.2rem' }}>
-            <input
-              type="checkbox"
-              checked={showBlue}
-              onChange={() => setShowBlue(v => !v)}
-              style={{ width: '1.5rem', height: '1.5rem' }}
-            />
-            Mapa azul
+            Mapa de calor real
           </label>
         </div>
       </div>
@@ -155,8 +94,8 @@ const MapaEmpresa = () => {
           <label style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
             <input
               type="checkbox"
-              checked={showAPs}
-              onChange={() => setShowAPs(v => !v)}
+              checked={true}
+              readOnly
               style={{ width: '1.5rem', height: '1.5rem' }}
             />
             Mostrar AP
@@ -164,7 +103,7 @@ const MapaEmpresa = () => {
         </div>
         {/* Mapa */}
         <div style={{ display: 'inline-block', position: 'relative' }}>
-          {/* Canvas para el heatmap rojo */}
+          {/* Canvas para el heatmap real */}
           <canvas
             ref={canvasRef1}
             width={1122}
@@ -175,21 +114,7 @@ const MapaEmpresa = () => {
               top: 0,
               zIndex: 3,
               pointerEvents: 'none',
-              display: showRed ? 'block' : 'none'
-            }}
-          />
-          {/* Canvas para el heatmap azul */}
-          <canvas
-            ref={canvasRef2}
-            width={1122}
-            height={793}
-            style={{
-              position: 'absolute',
-              left: 0,
-              top: 0,
-              zIndex: 2,
-              pointerEvents: 'none',
-              display: showBlue ? 'block' : 'none'
+              display: 'block'
             }}
           />
           {/* SVG del plano y puntos */}
@@ -200,17 +125,6 @@ const MapaEmpresa = () => {
             style={{ display: 'block', position: 'relative', zIndex: 1 }}
           >
             <Local2 />
-            {puntos.map((p, i) => (
-              <circle
-                key={i}
-                cx={p.x}
-                cy={p.y}
-                r={p.r}
-                fill={p.color}
-                stroke="white"
-                strokeWidth={1}
-              />
-            ))}
             {items.map((item) => {
               const { x, y } = metrosToSvg({ mx: item.item_position_x, my: item.item_position_y });
               return (
@@ -227,7 +141,7 @@ const MapaEmpresa = () => {
                 </circle>
               );
             })}
-            {showAPs && apData.map((ap, i) => {
+            {apData.map((ap, i) => {
               const { x, y } = metrosToSvg({ mx: ap.ap_position_x, my: ap.ap_position_y });
               return (
                 <circle
