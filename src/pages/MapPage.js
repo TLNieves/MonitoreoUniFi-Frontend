@@ -23,7 +23,25 @@ const MapaEmpresa = () => {
   const { pedidoId } = usePedido();
   const canvasRef1 = useRef(null);
   const heatRef1 = useRef(null);
+  const [realPos, setRealPos] = useState(null);
   const [heatmapData, setHeatmapData] = useState([]);
+
+  // REAL POSITION: Fetch real position of the device.    CAMBIARRRRRRRRRR
+  useEffect(() => {
+  const fetchRealPos = async () => {
+    try {
+      const res = await fetch(`${API_CONFIG.baseUrl}/device/10000/real_pos`);
+      const data = await res.json();
+      if (data && data.length > 0 && data[0].x && data[0].y) {
+        setRealPos({ x: data[0].x+23, y: data[0].y });
+      }
+    } catch (err) {
+      console.error("Error al obtener posición real:", err);
+      setRealPos(null);
+    }
+  };
+  fetchRealPos();
+}, []);
 
   // Fetch heatmap data real del pedido seleccionado
   useEffect(() => {
@@ -48,7 +66,7 @@ const MapaEmpresa = () => {
       heatRef1.current.radius(8, 3);
     }
     const heatPoints = heatmapData.map(p => {
-      const { x, y } = metrosToSvg({ mx: p.x, my: p.y });
+      const { x, y } = metrosToSvg({ mx: p.x, my: p.y -5});
       return [x, y, 1];
     });
     heatRef1.current.data(heatPoints);
@@ -157,7 +175,22 @@ const MapaEmpresa = () => {
                 </circle>
               );
             })}
-          </svg>
+              {realPos && (() => {
+                const { x, y } = metrosToSvg({ mx: realPos.x, my: realPos.y });
+                return (
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r={7}
+                    fill="red"
+                    stroke="black"
+                    strokeWidth={2}
+                  >
+                    <title>Posición Real</title>
+                  </circle>
+                );
+              })()}
+            </svg>
         </div>
       </div>
     </div>
