@@ -20,6 +20,7 @@ import { ItemsProvider } from './context/ItemsContext';
 import { APProvider } from './context/APContext';
 // Import PedidoProvider context
 import { PedidoProvider } from './context/PedidoContext';
+import { HandheldProvider } from './context/HandheldContext';
 
 // Main content component that handles routing and layout
 function AppContent() {
@@ -74,9 +75,11 @@ function App() {
     <APProvider>
       <ItemsProvider>
         <PedidoProvider>
-          <Router>
-            <AppContent />
-          </Router>
+          <HandheldProvider>
+            <Router>
+              <AppContent />
+            </Router>
+          </HandheldProvider>
         </PedidoProvider>
       </ItemsProvider>
     </APProvider>

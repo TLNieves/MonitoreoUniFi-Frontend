@@ -3,12 +3,17 @@
 // Importing necessary modules from React
 import React, { useState, useEffect } from 'react';
 import API_CONFIG from '../config/api';
+import { Link } from 'react-router-dom';
+import { useHandheld } from '../context/HandheldContext';
+import { useNavigate } from 'react-router-dom';
 
 const HomePage = () => {
   const [selected, setSelected] = useState(0);
   const [devices, setDevices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { setHandheldId } = useHandheld();
+  const navigate = useNavigate();
 
   // Fetch devices data when component mounts
   useEffect(() => {
@@ -78,6 +83,7 @@ const HomePage = () => {
                   <th>Timestamp</th>
                   <th>Batería</th>
                   <th>Dirección IP</th>
+                  <th>Posición</th>
                 </tr>
               </thead>
               <tbody>
@@ -85,6 +91,14 @@ const HomePage = () => {
                   <td>{devices[selected].timestamp}</td>
                   <td>{devices[selected].battery}%</td>
                   <td>{devices[selected].ip_address}</td>
+                  <td>
+                    <span
+                      style={{ color: '#ff000f', textDecoration: 'underline', cursor: 'pointer' }}
+                      onClick={() => setHandheldId(devices[selected].id)}
+                    >
+                      Ver
+                    </span>
+                  </td>
                 </tr>
               </tbody>
             </table>

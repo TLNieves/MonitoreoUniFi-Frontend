@@ -5,6 +5,7 @@ import { usePedido } from '../context/PedidoContext';
 import Local2 from '../components/Local2';
 import simpleheat from 'simpleheat';
 import API_CONFIG from '../config/api';
+import { useHandheld } from '../context/HandheldContext';
 
 // Función para convertir metros a SVG
 function metrosToSvg({ mx, my }) {
@@ -25,23 +26,31 @@ const MapaEmpresa = () => {
   const heatRef1 = useRef(null);
   const [realPos, setRealPos] = useState(null);
   const [heatmapData, setHeatmapData] = useState([]);
+  const { handheldId } = useHandheld();
 
   // REAL POSITION: Fetch real position of the device.    CAMBIARRRRRRRRRR
   useEffect(() => {
-  const fetchRealPos = async () => {
-    try {
-      const res = await fetch(`${API_CONFIG.baseUrl}/device/10000/real_pos`);
-      const data = await res.json();
-      if (data && data.length > 0 && data[0].x && data[0].y) {
-        setRealPos({ x: data[0].x+23, y: data[0].y });
+    const fetchRealPos = async () => {
+      if (!handheldId) return;
+      try {
+        const token = localStorage.getItem('jwtToken');
+        if (!token) throw new Error('No hay token de autenticación');
+        const res = await fetch(`${API_CONFIG.baseUrl}/device/${handheldId}/real_pos`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        const data = await res.json();
+        if (data && data.length > 0 && data[0].x && data[0].y) {
+          setRealPos({ x: data[0].x+23, y: data[0].y });
+        }
+      } catch (err) {
+        console.error("Error al obtener posición real:", err);
+        setRealPos(null);
       }
-    } catch (err) {
-      console.error("Error al obtener posición real:", err);
-      setRealPos(null);
-    }
-  };
-  fetchRealPos();
-}, []);
+    };
+    fetchRealPos();
+  }, [handheldId]);
 
   // Fetch heatmap data real del pedido seleccionado
   useEffect(() => {
